@@ -172,10 +172,10 @@ class BusinessSettingsForm(_StyledModelForm):
     # Accept raw URL or pasted <iframe> snippet so clean_google_maps_embed_url can extract src
     google_maps_embed_url = forms.CharField(
         required=False,
-        max_length=1200,
+        max_length=4000,
         label='Google Maps Embed URL',
-        help_text='From Google Maps → Share → Embed a map (copy the src URL or the full iframe code). Leave blank to auto-embed your Address.',
-        widget=forms.TextInput(attrs={'placeholder': 'https://www.google.com/maps/embed?pb=...'}),
+        help_text='From Google Maps → Share → Embed a map (paste the src URL or the full <iframe> code). Leave blank to auto-embed your Address.',
+        widget=forms.Textarea(attrs={'rows': 2, 'placeholder': 'https://www.google.com/maps/embed?pb=... or full <iframe> HTML'}),
     )
 
     class Meta:
@@ -192,7 +192,7 @@ class BusinessSettingsForm(_StyledModelForm):
         raw = (self.cleaned_data.get('google_maps_embed_url') or '').strip()
         if not raw:
             return ''
-        # If admin pasted the full <iframe ... src="..."> HTML, extract src cleanly
+        # Extract src from pasted <iframe> HTML
         if '<iframe' in raw.lower():
             match = re.search(r'src=["\']([^"\']+)["\']', raw, re.IGNORECASE)
             if not match:

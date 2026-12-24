@@ -547,11 +547,12 @@ class BookingEngineTests(BasePlatformSetupMixin, TestCase):
         self.assertFalse(bad_form.is_valid())
         self.assertIn('google_maps_embed_url', bad_form.errors)
 
-        # Full pasted <iframe> snippet extracts src URL cleanly
+        # Full pasted long (>600 char) <iframe> snippet extracts src URL and saves cleanly
+        long_pb = '!1m18' + ('a' * 600)
         iframe_form = BusinessSettingsForm(
             data={
                 'business_name': 'Test Studio',
-                'google_maps_embed_url': '<iframe src="https://www.google.com/maps/embed?pb=!1m18" width="600"></iframe>',
+                'google_maps_embed_url': f'<iframe src="https://www.google.com/maps/embed?pb={long_pb}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>',
                 'slot_interval_minutes': 30,
                 'default_service_duration_minutes': 60,
                 'min_cancellation_hours': 24,
@@ -560,9 +561,11 @@ class BookingEngineTests(BasePlatformSetupMixin, TestCase):
             instance=self.settings_obj,
         )
         self.assertTrue(iframe_form.is_valid(), iframe_form.errors)
+        saved = iframe_form.save()
+        saved.full_clean()
         self.assertEqual(
-            iframe_form.cleaned_data['google_maps_embed_url'],
-            'https://www.google.com/maps/embed?pb=!1m18',
+            saved.google_maps_embed_url,
+            f'https://www.google.com/maps/embed?pb={long_pb}',
         )
 
         # Fallback to address-based embed URL when embed field holds a share link

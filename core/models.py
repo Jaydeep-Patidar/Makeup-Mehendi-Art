@@ -1,3 +1,4 @@
+import re
 from urllib.parse import quote_plus
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -19,11 +20,10 @@ class BusinessSettings(models.Model):
     )
     instagram_url = models.URLField(blank=True, default='')
     address = models.TextField(blank=True, default='')
-    google_maps_embed_url = models.URLField(
+    google_maps_embed_url = models.TextField(
         blank=True,
         default='',
-        max_length=500,
-        help_text='Use Google Maps → Share → Embed a map URL (starts with https://www.google.com/maps/embed?...). Leave blank to auto-map from Address.',
+        help_text='Paste Google Maps → Share → Embed a map URL or the full <iframe> HTML. Leave blank to auto-map from Address.',
     )
     google_maps_link = models.URLField(
         blank=True,
@@ -53,6 +53,31 @@ class BusinessSettings(models.Model):
             )
         if not self.pk and BusinessSettings.objects.exists():
             raise ValidationError('Only one BusinessSettings instance is allowed.')
+        # Normalize Google Maps embed field whether pasted as URL or full <iframe> HTML
+        raw = (self.google_maps_embed_url or '').strip()
+        if raw:
+            if '<iframe' in raw.lower():
+                match = re.search(r'src=["\']([^"\']+)["\']', raw, re.IGNORECASE)
+                if not match:
+                    raise ValidationError(
+                        {'google_maps_embed_url': 'Could not find a src="..." URL inside the pasted iframe code.'}
+                    )
+                raw = match.group(1).strip()
+            if 'maps.app.goo.gl' in raw or 'goo.gl/maps' in raw:
+                raise ValidationError({
+                    'google_maps_embed_url': (
+                        'Short share links (maps.app.goo.gl) cannot be embedded. Put that link in '
+                        '"Google maps link" instead, and use Share → Embed a map (or leave blank to auto-map from Address).'
+                    )
+                })
+            if not (raw.startswith('https://') and ('google.com/maps/embed' in raw or 'output=embed' in raw)):
+                raise ValidationError({
+                    'google_maps_embed_url': (
+                        'Please paste a valid Google Maps embed URL (https://www.google.com/maps/embed?...) '
+                        'or full <iframe> embed code, or leave blank to auto-map from Address.'
+                    )
+                })
+            self.google_maps_embed_url = raw
 
     @classmethod
     def get_solo(cls) -> 'BusinessSettings':
