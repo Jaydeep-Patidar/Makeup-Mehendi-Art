@@ -1,3 +1,4 @@
+from urllib.parse import quote_plus
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -18,8 +19,18 @@ class BusinessSettings(models.Model):
     )
     instagram_url = models.URLField(blank=True, default='')
     address = models.TextField(blank=True, default='')
-    google_maps_embed_url = models.URLField(blank=True, default='', max_length=500)
-    google_maps_link = models.URLField(blank=True, default='', max_length=500)
+    google_maps_embed_url = models.URLField(
+        blank=True,
+        default='',
+        max_length=500,
+        help_text='Use Google Maps → Share → Embed a map URL (starts with https://www.google.com/maps/embed?...). Leave blank to auto-map from Address.',
+    )
+    google_maps_link = models.URLField(
+        blank=True,
+        default='',
+        max_length=500,
+        help_text='Regular Google Maps share link for the "Open Maps" button (maps.app.goo.gl links work here).',
+    )
     slot_interval_minutes = models.PositiveIntegerField(default=30)
     default_service_duration_minutes = models.PositiveIntegerField(default=60)
     min_cancellation_hours = models.PositiveIntegerField(default=24)
@@ -64,6 +75,20 @@ class BusinessSettings(models.Model):
     def whatsapp_url(self) -> str:
         digits = ''.join(ch for ch in self.whatsapp_number if ch.isdigit())
         return f'https://wa.me/{digits}' if digits else ''
+
+    @property
+    def safe_maps_embed_url(self) -> str:
+        """
+        Return a valid iframe-embeddable Google Maps URL.
+        Short share links (maps.app.goo.gl) are blocked by Google in iframes, so
+        fall back to an address-based embed URL when no proper embed URL is saved.
+        """
+        url = (self.google_maps_embed_url or '').strip()
+        if 'google.com/maps/embed' in url or ('google.' in url and 'output=embed' in url):
+            return url
+        if self.address and self.address.strip():
+            return f'https://maps.google.com/maps?q={quote_plus(self.address.strip())}&z=15&output=embed'
+        return ''
 
 
 class BusinessHours(models.Model):

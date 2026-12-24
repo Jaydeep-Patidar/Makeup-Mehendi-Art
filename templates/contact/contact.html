@@ -38,12 +38,13 @@
                     </div>
                 </div>
 
-                {% if business.google_maps_embed_url %}
+                {% if business.safe_maps_embed_url %}
                     <div class="card card-static">
-                        <iframe src="{{ business.google_maps_embed_url }}"
+                        <iframe src="{{ business.safe_maps_embed_url }}"
                                 width="100%" height="280"
                                 style="border:0;" loading="lazy"
                                 referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen
                                 title="Studio location map"></iframe>
                     </div>
                 {% endif %}

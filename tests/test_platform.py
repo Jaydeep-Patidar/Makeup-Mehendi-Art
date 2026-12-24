@@ -529,6 +529,48 @@ class BookingEngineTests(BasePlatformSetupMixin, TestCase):
         self.assertRedirects(res_p, reverse('dashboard:admin_portfolio'))
         self.assertTrue(PortfolioItem.objects.filter(title='Bridal Henna Classic').exists())
 
+    def test_google_maps_embed_validation_and_fallback(self):
+        from dashboard.forms import BusinessSettingsForm
+
+        # Short share link rejected in embed field
+        bad_form = BusinessSettingsForm(
+            data={
+                'business_name': 'Test Studio',
+                'google_maps_embed_url': 'https://maps.app.goo.gl/oYfEEa4j2jM2N2Uf9',
+                'slot_interval_minutes': 30,
+                'default_service_duration_minutes': 60,
+                'min_cancellation_hours': 24,
+                'max_advance_booking_days': 90,
+            },
+            instance=self.settings_obj,
+        )
+        self.assertFalse(bad_form.is_valid())
+        self.assertIn('google_maps_embed_url', bad_form.errors)
+
+        # Full pasted <iframe> snippet extracts src URL cleanly
+        iframe_form = BusinessSettingsForm(
+            data={
+                'business_name': 'Test Studio',
+                'google_maps_embed_url': '<iframe src="https://www.google.com/maps/embed?pb=!1m18" width="600"></iframe>',
+                'slot_interval_minutes': 30,
+                'default_service_duration_minutes': 60,
+                'min_cancellation_hours': 24,
+                'max_advance_booking_days': 90,
+            },
+            instance=self.settings_obj,
+        )
+        self.assertTrue(iframe_form.is_valid(), iframe_form.errors)
+        self.assertEqual(
+            iframe_form.cleaned_data['google_maps_embed_url'],
+            'https://www.google.com/maps/embed?pb=!1m18',
+        )
+
+        # Fallback to address-based embed URL when embed field holds a share link
+        self.settings_obj.google_maps_embed_url = 'https://maps.app.goo.gl/oYfEEa4j2jM2N2Uf9'
+        self.settings_obj.address = 'Indore, 452009'
+        self.assertIn('output=embed', self.settings_obj.safe_maps_embed_url)
+        self.assertIn('Indore', self.settings_obj.safe_maps_embed_url)
+
 
 class ConcurrentBookingTests(BasePlatformSetupMixin, TransactionTestCase):
     def test_concurrent_booking_attempts_allow_only_one(self):

@@ -1,3 +1,4 @@
+import re
 from django import forms
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import ValidationError
@@ -168,6 +169,15 @@ class EnquiryUpdateForm(_StyledModelForm):
 
 
 class BusinessSettingsForm(_StyledModelForm):
+    # Accept raw URL or pasted <iframe> snippet so clean_google_maps_embed_url can extract src
+    google_maps_embed_url = forms.CharField(
+        required=False,
+        max_length=1200,
+        label='Google Maps Embed URL',
+        help_text='From Google Maps → Share → Embed a map (copy the src URL or the full iframe code). Leave blank to auto-embed your Address.',
+        widget=forms.TextInput(attrs={'placeholder': 'https://www.google.com/maps/embed?pb=...'}),
+    )
+
     class Meta:
         model = BusinessSettings
         fields = [
@@ -177,6 +187,29 @@ class BusinessSettingsForm(_StyledModelForm):
             'min_cancellation_hours', 'max_advance_booking_days',
         ]
         widgets = {'address': forms.Textarea(attrs={'rows': 2})}
+
+    def clean_google_maps_embed_url(self):
+        raw = (self.cleaned_data.get('google_maps_embed_url') or '').strip()
+        if not raw:
+            return ''
+        # If admin pasted the full <iframe ... src="..."> HTML, extract src cleanly
+        if '<iframe' in raw.lower():
+            match = re.search(r'src=["\']([^"\']+)["\']', raw, re.IGNORECASE)
+            if not match:
+                raise ValidationError('Could not find a src="..." URL inside the pasted iframe code.')
+            raw = match.group(1).strip()
+        if 'maps.app.goo.gl' in raw or 'goo.gl/maps' in raw:
+            raise ValidationError(
+                'Short share links (maps.app.goo.gl) cannot be embedded in an iframe. '
+                'Put that link in "Google Maps link" instead, and either use Google Maps → Share → Embed a map '
+                'or leave this field blank to auto-map your studio address.'
+            )
+        if not (raw.startswith('https://') and ('google.com/maps/embed' in raw or 'output=embed' in raw)):
+            raise ValidationError(
+                'Please enter a valid Google Maps embed URL starting with https://www.google.com/maps/embed? '
+                '(or leave blank to auto-embed your address).'
+            )
+        return raw
 
 
 class BusinessHoursForm(_StyledModelForm):
