@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Services — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container container-narrow">
+        <span class="eyebrow">Signature Menu</span>
+        <h1>Our Services</h1>
+        <div class="divider"></div>
+        <p>Thoughtfully crafted makeup and mehendi packages tailored for bridal celebrations, events, and studio shoots.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="filter-bar">
+            <a href="{% url 'services:list' %}" class="filter-pill {% if not active_category %}active{% endif %}">All</a>
+            {% for code, label in categories %}
+                <a href="{% url 'services:list' %}?category={{ code }}" class="filter-pill {% if active_category == code %}active{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="grid grid-3">
+            {% for service in services %}
+                <article class="card">
+                    <div class="card-media">
+                        {% if service.image %}
+                            <img src="{{ service.image.url }}" alt="{{ service.title }}" loading="lazy">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span>{{ service.get_category_display }}</span>
+                            <span>
+                                {% if service.price %}&#8377;{{ service.price|floatformat:0 }} &middot; {% endif %}{{ service.duration_minutes }} mins
+                            </span>
+                        </div>
+                        <h3>{{ service.title }}</h3>
+                        <p>{{ service.short_description|default:service.description|truncatewords:24 }}</p>
+                        <div class="card-footer-actions">
+                            <a href="{% url 'services:detail' service.slug %}" class="btn btn-outline btn-sm">View Details</a>
+                            <a href="{% url 'booking:create' %}?service={{ service.pk }}" class="btn btn-primary btn-sm">Book Now</a>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <h3>No services found in this category</h3>
+                    <p class="mb-2">Explore our full service menu to find your ideal session.</p>
+                    <a href="{% url 'services:list' %}" class="btn btn-outline btn-sm">Show All Services</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

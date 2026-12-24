@@ -1,0 +1,31 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Customers — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+    <h1 style="font-size:2.2rem;margin-bottom:0;">Customers</h1>
+    <form method="get" class="flex-wrap">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search name or email..." class="form-control" style="width:220px;">
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    </form>
+</div>
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Bookings</th><th>Joined</th></tr></thead>
+        <tbody>
+        {% for c in customers %}
+            <tr>
+                <td><strong>{{ c.get_full_name|default:c.username }}</strong></td>
+                <td>{{ c.email|default:c.username }}</td>
+                <td>{{ c.customer_profile.phone|default:"—" }}</td>
+                <td>{{ c.booking_count }}</td>
+                <td>{{ c.date_joined|date:"M j, Y" }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">No customers found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

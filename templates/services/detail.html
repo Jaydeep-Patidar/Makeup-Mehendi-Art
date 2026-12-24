@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}{{ service.title }} — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <p class="mb-2"><a href="{% url 'services:list' %}">&larr; Back to Services</a></p>
+        <div class="grid grid-2" style="align-items:start;gap:2.5rem;">
+            <div class="card card-static">
+                {% if service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.title }}" style="width:100%;max-height:520px;object-fit:cover;">
+                {% endif %}
+            </div>
+            <div>
+                <span class="eyebrow">{{ service.get_category_display }}</span>
+                <h1 style="font-size:2.6rem;">{{ service.title }}</h1>
+                <div class="flex-wrap mb-3">
+                    <span class="badge badge-rose">Duration: {{ service.duration_minutes }} mins</span>
+                    {% if service.price %}
+                        <span class="badge badge-completed">Starting at &#8377;{{ service.price|floatformat:0 }}</span>
+                    {% else %}
+                        <span class="badge badge-info">Custom quote on consultation</span>
+                    {% endif %}
+                </div>
+                <div style="white-space:pre-line;color:var(--muted-brown);margin-bottom:2rem;">{{ service.description }}</div>
+                <div class="flex-wrap">
+                    <a href="{% url 'booking:create' %}?service={{ service.pk }}" class="btn btn-primary">Book This Service</a>
+                    {% if business.whatsapp_url %}
+                        <a href="{{ business.whatsapp_url }}?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20{{ service.title|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Enquire on WhatsApp</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if service.images.all %}
+            <div class="mt-3" style="padding-top:2rem;">
+                <h3>Gallery</h3>
+                <div class="grid grid-3 mt-2">
+                    {% for img in service.images.all %}
+                        <div class="card card-static">
+                            <img src="{{ img.image.url }}" alt="{{ img.caption|default:service.title }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;" loading="lazy">
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if related_services %}
+            <div class="mt-3" style="padding-top:2.5rem;">
+                <h2>You May Also Like</h2>
+                <div class="grid grid-3 mt-2">
+                    {% for rel in related_services %}
+                        <article class="card">
+                            <div class="card-media"><img src="{{ rel.image.url }}" alt="{{ rel.title }}" loading="lazy"></div>
+                            <div class="card-body">
+                                <h3>{{ rel.title }}</h3>
+                                <a href="{% url 'services:detail' rel.slug %}" class="btn btn-outline btn-sm mt-1">View Details</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

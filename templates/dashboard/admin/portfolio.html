@@ -1,0 +1,46 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Manage Portfolio — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size:2.2rem;">Portfolio Management</h1>
+<div class="grid grid-2" style="align-items:start;">
+    <div>
+        <div class="grid grid-2">
+            {% for item in items %}
+                <article class="card card-static">
+                    <div class="card-media"><img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy"></div>
+                    <div class="card-body" style="padding:1rem;">
+                        <span class="badge badge-rose mb-2">{{ item.get_category_display }}{% if item.is_featured %} &middot; Featured{% endif %}</span>
+                        <h3 style="font-size:1.15rem;margin-bottom:0.5rem;">{{ item.title }}</h3>
+                        <div class="flex-wrap">
+                            <a href="{% url 'dashboard:admin_portfolio_edit' item.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                            <form method="post" action="{% url 'dashboard:admin_portfolio_delete' item.pk %}" onsubmit="return confirm('Delete this portfolio item?');" class="inline-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="text-muted">No portfolio items yet.</p>
+            {% endfor %}
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+
+    <div class="form-card">
+        <h3>Add Portfolio Item</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="form-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Add Item</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Manage Services — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size:2.2rem;">Service Management</h1>
+<div class="grid grid-2" style="align-items:start;">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Service</th><th>Price</th><th>Duration</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for s in services %}
+                <tr>
+                    <td><strong>{{ s.title }}</strong><br><span class="text-muted" style="font-size:0.8rem;">{{ s.get_category_display }}</span></td>
+                    <td>{% if s.price %}&#8377;{{ s.price|floatformat:0 }}{% else %}—{% endif %}</td>
+                    <td>{{ s.duration_minutes }} min</td>
+                    <td>{% if s.is_active %}<span class="badge badge-completed">Active</span>{% else %}<span class="badge badge-cancelled">Hidden</span>{% endif %}</td>
+                    <td><a href="{% url 'dashboard:admin_service_edit' s.pk %}" class="btn btn-outline btn-sm">Edit</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">No services yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="form-card">
+        <h3>Add New Service</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="form-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Create Service</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

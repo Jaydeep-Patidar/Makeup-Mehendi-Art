@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ business.business_name }} — Luxury Bridal Makeup &amp; Mehendi Studio{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Bespoke bridal makeup, party glam, HD &amp; airbrush makeup, and intricate traditional mehendi artistry by {{ business.business_name }}.{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ business.business_name }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Transforming moments with timeless bridal makeup and intricate mehendi art.{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <a href="#main-content" class="sr-only">Skip to main content</a>
+    {% include 'partials/navbar.html' %}
+    {% include 'partials/messages.html' %}
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    {% include 'partials/footer.html' %}
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

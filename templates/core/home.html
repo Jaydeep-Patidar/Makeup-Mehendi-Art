@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ business.business_name }} — Luxury Bridal Makeup &amp; Mehendi Studio{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <span class="eyebrow">Luxury Bridal Beauty Studio</span>
+            <h1>Timeless Makeup &amp; Intricate Mehendi Art</h1>
+            <p class="hero-subtitle">
+                {{ business.tagline|default:"Where modern elegance meets heritage tradition. Experience bespoke bridal makeup, luminous HD finishes, and hand-crafted mehendi designs tailored to your celebration." }}
+            </p>
+            <div class="hero-cta">
+                <a href="{% url 'booking:create' %}" class="btn btn-primary">Book Appointment</a>
+                <a href="{% url 'portfolio:list' %}" class="btn btn-outline">View Portfolio</a>
+                {% if business.whatsapp_url %}
+                    <a href="{{ business.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">WhatsApp Enquiry</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            {% if portfolio_items and portfolio_items.0.image %}
+                <img src="{{ portfolio_items.0.image.url }}" alt="{{ portfolio_items.0.title }}" loading="eager">
+            {% else %}
+                <video autoplay loop muted playsinline>
+                    <source src="{% static 'video.mp4' %}" type="video/mp4">
+                </video>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Studio Pillars -->
+<section class="section section-white">
+    <div class="container">
+        <div class="grid grid-3 reveal">
+            <div class="card card-static" style="padding:1.75rem;text-align:center;">
+                <span class="eyebrow">01</span>
+                <h3>Personalized Artistry</h3>
+                <p class="mb-0">Every bride and guest look is thoughtfully tailored to your features, outfit, lighting, and personal style.</p>
+            </div>
+            <div class="card card-static" style="padding:1.75rem;text-align:center;">
+                <span class="eyebrow">02</span>
+                <h3>Premium Products &amp; Henna</h3>
+                <p class="mb-0">Skin-friendly luxury cosmetics and natural henna paste crafted for radiant comfort and deep, rich stains.</p>
+            </div>
+            <div class="card card-static" style="padding:1.75rem;text-align:center;">
+                <span class="eyebrow">03</span>
+                <h3>On-Time Elegance</h3>
+                <p class="mb-0">Confirmed appointment slots and dedicated artists keep your wedding and celebration schedule calm and effortless.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Services -->
+<section class="section section-cream">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="eyebrow">Signature Offerings</span>
+            <h2>Our Services</h2>
+            <div class="divider"></div>
+            <p>Curated makeup and mehendi experiences designed for brides, celebrations, and editorial moments.</p>
+        </div>
+
+        <div class="grid grid-3 reveal">
+            {% for service in services %}
+                <article class="card">
+                    <div class="card-media">
+                        {% if service.image %}
+                            <img src="{{ service.image.url }}" alt="{{ service.title }}" loading="lazy">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span>{{ service.get_category_display }}</span>
+                            <span>{{ service.duration_minutes }} mins</span>
+                        </div>
+                        <h3>{{ service.title }}</h3>
+                        <p>{{ service.short_description|default:service.description|truncatewords:22 }}</p>
+                        <div class="card-footer-actions">
+                            <a href="{% url 'services:detail' service.slug %}" class="btn btn-outline btn-sm">Details</a>
+                            <a href="{% url 'booking:create' %}?service={{ service.pk }}" class="btn btn-primary btn-sm">Book Now</a>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="text-center text-muted" style="grid-column:1/-1;">Services will be listed here soon.</p>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="{% url 'services:list' %}" class="btn btn-dark">Explore All Services</a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Portfolio -->
+<section class="section section-white">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="eyebrow">Curated Gallery</span>
+            <h2>Featured Portfolio</h2>
+            <div class="divider"></div>
+            <p>A glimpse into our bridal transformations, party glam, and intricate mehendi artistry.</p>
+        </div>
+
+        <div class="grid grid-3 reveal">
+            {% for item in portfolio_items %}
+                <div class="portfolio-card"
+                     data-lightbox
+                     data-image="{{ item.image.url }}"
+                     data-title="{{ item.title }}"
+                     data-description="{{ item.description }}"
+                     tabindex="0"
+                     role="button"
+                     aria-label="Inspect {{ item.title }}">
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="eyebrow" style="color:var(--blush);margin-bottom:0.2rem;">{{ item.get_category_display }}</span>
+                        <h3>{{ item.title }}</h3>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-center text-muted" style="grid-column:1/-1;">Portfolio items coming soon.</p>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="{% url 'portfolio:list' %}" class="btn btn-outline">View Full Portfolio</a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+{% if testimonials %}
+<section class="section section-blush">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="eyebrow">Client Love</span>
+            <h2>Words From Our Brides</h2>
+            <div class="divider"></div>
+        </div>
+
+        <div class="grid grid-3 reveal">
+            {% for t in testimonials %}
+                <article class="testimonial-card">
+                    <div class="testimonial-stars" aria-label="{{ t.rating }} out of 5 stars">
+                        {% for i in "12345" %}{% if forloop.counter <= t.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}
+                    </div>
+                    <p style="font-style:italic;color:var(--deep-brown);">"{{ t.content }}"</p>
+                    <div class="testimonial-author">
+                        {% if t.image %}
+                            <img src="{{ t.image.url }}" alt="{{ t.client_name }}" class="avatar" loading="lazy">
+                        {% else %}
+                            <span class="avatar">{{ t.client_name|slice:":1"|upper }}</span>
+                        {% endif %}
+                        <div>
+                            <strong style="display:block;color:var(--espresso);">{{ t.client_name }}</strong>
+                            {% if t.service_label %}<span style="font-size:0.82rem;color:var(--muted-brown);">{{ t.service_label }}</span>{% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="section">
+    <div class="container">
+        <div class="cta-banner reveal">
+            <span class="eyebrow" style="color:var(--blush);">Reserve Your Date</span>
+            <h2>Ready for Your Signature Look?</h2>
+            <p>Check live appointment availability and reserve your bridal, party, or mehendi session in minutes.</p>
+            <div class="hero-cta" style="justify-content:center;">
+                <a href="{% url 'booking:create' %}" class="btn btn-primary">Book an Appointment</a>
+                <a href="{% url 'contact:contact' %}" class="btn btn-ghost" style="color:var(--ivory);border-color:rgba(250,247,242,0.5);">Send an Enquiry</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div id="portfolioLightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Portfolio preview">
+    <div class="lightbox-content">
+        <button id="lightboxClose" class="lightbox-close" aria-label="Close preview">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+        <div class="lightbox-caption">
+            <h3 id="lightboxTitle"></h3>
+            <p id="lightboxDesc" class="mb-0"></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

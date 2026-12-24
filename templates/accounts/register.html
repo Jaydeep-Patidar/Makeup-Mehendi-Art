@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width:520px;">
+        <div class="text-center mb-3">
+            <span class="eyebrow">Join the Studio</span>
+            <h1 style="font-size:2.4rem;">Create Account</h1>
+            <p>Book appointments, track your history, and manage your preferences.</p>
+        </div>
+
+        <div class="form-card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-error mb-2">
+                        <span>{% for err in form.non_field_errors %}{{ err }} {% endfor %}</span>
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-help">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <ul class="form-error">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+
+            <p class="text-center mt-2 mb-0" style="font-size:0.9rem;">
+                Already have an account? <a href="{% url 'login' %}">Sign in</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

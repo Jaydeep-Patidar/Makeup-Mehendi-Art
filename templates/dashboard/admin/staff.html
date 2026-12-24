@@ -1,0 +1,41 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Staff Management — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size:2.2rem;">Staff &amp; Artists</h1>
+<div class="grid grid-2" style="align-items:start;">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Name</th><th>Specialty</th><th>Bookings</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for s in staff_list %}
+                <tr>
+                    <td><strong>{{ s.display_name }}</strong><br><span class="text-muted" style="font-size:0.8rem;">{{ s.user.email }}</span></td>
+                    <td>{{ s.get_specialty_display }}</td>
+                    <td>{{ s.assigned_count }}</td>
+                    <td>{% if s.is_active %}<span class="badge badge-completed">Active</span>{% else %}<span class="badge badge-cancelled">Inactive</span>{% endif %}</td>
+                    <td><a href="{% url 'dashboard:admin_staff_edit' s.pk %}" class="btn btn-outline btn-sm">Edit</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">No staff profiles yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="form-card">
+        <h3>Add New Staff Member</h3>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+                    {% if field.errors %}<ul class="form-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Create Staff Account</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

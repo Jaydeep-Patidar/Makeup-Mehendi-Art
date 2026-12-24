@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: makeup-mehendi-art
+    runtime: python
+    plan: free
+    branch: production-upgrade
+    buildCommand: "bash build.sh"
+    startCommand: "gunicorn MyDemo.wsgi:application --config gunicorn.conf.py"
+    healthCheckPath: "/health/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.2
+      - key: DJANGO_SETTINGS_MODULE
+        value: MyDemo.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: GUNICORN_THREADS
+        value: "2"
+      - key: TIME_ZONE
+        value: Asia/Kolkata
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.console.EmailBackend
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Policy — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container container-narrow">
+        <span class="eyebrow">Legal</span>
+        <h1>Privacy Policy</h1>
+    </div>
+</section>
+<section class="section section-white">
+    <div class="container container-narrow">
+        <h3>Information We Collect</h3>
+        <p>When you create an account, book an appointment, or submit a contact enquiry, we collect only the information needed to serve you: your name, email address, phone number, selected service, appointment schedule, and any notes you choose to share.</p>
+        <h3>How We Protect Your Data</h3>
+        <p>Customer appointment details are never published on public calendars or public APIs. Access is restricted strictly to you, your assigned artist, and authorized studio administrators using role-based access controls.</p>
+        <h3>Use of Information</h3>
+        <p>We use your details solely to confirm, manage, and communicate about your appointments and enquiries. We do not sell or share your personal information with third-party marketers.</p>
+        <h3>Contact &amp; Data Requests</h3>
+        <p>To request updates or deletion of your account information, please reach out through our <a href="{% url 'contact:contact' %}">contact page</a>{% if business.email %} or email <a href="mailto:{{ business.email }}">{{ business.email }}</a>{% endif %}.</p>
+    </div>
+</section>
+{% endblock %}

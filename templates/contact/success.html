@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Enquiry Received — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container container-narrow">
+        <div class="form-card text-center">
+            <span class="eyebrow">Thank You</span>
+            <h1>Message Received</h1>
+            <p>Thank you, <strong>{{ submission.name }}</strong>. Your enquiry has been saved and our studio team will respond shortly.</p>
+            <div class="hero-cta" style="justify-content:center;">
+                <a href="{% url 'home' %}" class="btn btn-primary">Return Home</a>
+                <a href="{% url 'booking:create' %}" class="btn btn-outline">Book an Appointment</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

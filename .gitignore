@@ -3,33 +3,30 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
-
-# Virtual environments
-.venv/
-venv/
+.Python
 env/
-
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
+venv/
+.venv/
 
 # Django
 *.log
 local_settings.py
 db.sqlite3
-media/
+db.sqlite3-journal
 staticfiles/
 
-# Test / tooling
-.coverage
-htmlcov/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
 
-# Editors and operating systems
+# IDE / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Coverage / Testing
+htmlcov/
+.coverage
+.pytest_cache/

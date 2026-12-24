@@ -1,0 +1,41 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Appointment {{ booking.booking_reference }} — Staff{% endblock %}
+{% block sidebar %}{% include 'dashboard/staff/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<p class="mb-2"><a href="{% url 'dashboard:staff_appointments' %}">&larr; Back to Appointments</a></p>
+<div class="form-card">
+    <div class="flex-wrap" style="justify-content:space-between;margin-bottom:1.25rem;">
+        <h1 style="font-size:2rem;margin-bottom:0;">{{ booking.booking_reference }}</h1>
+        <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+    </div>
+    <div class="table-wrap mb-3">
+        <table>
+            <tbody>
+                <tr><th>Client</th><td>{{ booking.customer_name }}</td></tr>
+                <tr><th>Phone</th><td>{{ booking.customer_phone }}</td></tr>
+                <tr><th>Email</th><td>{{ booking.customer_email }}</td></tr>
+                <tr><th>Service</th><td>{{ booking.service.title }} ({{ booking.service.duration_minutes }} mins)</td></tr>
+                <tr><th>Date &amp; Time</th><td>{{ booking.appointment_date }} &middot; {{ booking.start_time|time:"g:i A" }} &ndash; {{ booking.end_time|time:"g:i A" }}</td></tr>
+                {% if booking.customer_message %}<tr><th>Client Notes</th><td>{{ booking.customer_message }}</td></tr>{% endif %}
+                {% if booking.internal_notes %}<tr><th>Internal Notes</th><td style="white-space:pre-line;">{{ booking.internal_notes }}</td></tr>{% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% if allowed_next %}
+        <form method="post" action="{% url 'dashboard:staff_appointment_status' booking.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="note">Optional Update Note</label>
+                <textarea id="note" name="note" rows="2" class="form-control" placeholder="Add session note..."></textarea>
+            </div>
+            <div class="flex-wrap">
+                {% for next_status in allowed_next %}
+                    <button type="submit" name="status" value="{{ next_status }}" class="btn btn-primary btn-sm">Mark as {{ next_status }}</button>
+                {% endfor %}
+            </div>
+        </form>
+    {% else %}
+        <p class="text-muted mb-0">No further status transitions are permitted for staff on this booking.</p>
+    {% endif %}
+</div>
+{% endblock %}

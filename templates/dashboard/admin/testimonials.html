@@ -1,0 +1,49 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Manage Testimonials — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size:2.2rem;">Testimonials</h1>
+<div class="grid grid-2" style="align-items:start;">
+    <div class="form-card">
+        {% for t in testimonials %}
+            <div style="padding:1rem 0;border-bottom:1px solid var(--border-warm);">
+                <div class="flex-wrap" style="justify-content:space-between;">
+                    <strong>{{ t.client_name }} ({{ t.rating }}/5)</strong>
+                    <span class="badge {% if t.is_approved %}badge-completed{% else %}badge-pending{% endif %}">{% if t.is_approved %}Approved{% else %}Hidden{% endif %}</span>
+                </div>
+                <p style="font-size:0.9rem;margin:0.4rem 0 0.7rem;">"{{ t.content }}"</p>
+                <div class="flex-wrap">
+                    <form method="post" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle_approve">
+                        <input type="hidden" name="testimonial_id" value="{{ t.pk }}">
+                        <button type="submit" class="btn btn-outline btn-sm">{% if t.is_approved %}Hide{% else %}Approve{% endif %}</button>
+                    </form>
+                    <form method="post" class="inline-form" onsubmit="return confirm('Delete testimonial?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="testimonial_id" value="{{ t.pk }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted mb-0">No testimonials yet.</p>
+        {% endfor %}
+    </div>
+    <div class="form-card">
+        <h3>Add Testimonial</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="form-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Add Testimonial</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

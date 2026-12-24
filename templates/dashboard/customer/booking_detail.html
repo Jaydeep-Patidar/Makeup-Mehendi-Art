@@ -1,0 +1,42 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Booking {{ booking.booking_reference }} — {{ business.business_name }}{% endblock %}
+{% block sidebar %}{% include 'dashboard/customer/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<p class="mb-2"><a href="{% url 'dashboard:customer_bookings' %}">&larr; Back to My Bookings</a></p>
+<div class="form-card">
+    <div class="flex-wrap" style="justify-content:space-between;margin-bottom:1.25rem;">
+        <div>
+            <span class="eyebrow">Appointment Details</span>
+            <h1 style="font-size:2rem;margin-bottom:0;">{{ booking.booking_reference }}</h1>
+        </div>
+        <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+    </div>
+
+    <div class="table-wrap mb-3">
+        <table>
+            <tbody>
+                <tr><th>Service</th><td>{{ booking.service.title }}</td></tr>
+                <tr><th>Artist</th><td>{% if booking.assigned_staff %}{{ booking.assigned_staff.display_name }}{% else %}Assigned by studio{% endif %}</td></tr>
+                <tr><th>Date</th><td>{{ booking.appointment_date }}</td></tr>
+                <tr><th>Time</th><td>{{ booking.start_time|time:"g:i A" }} &ndash; {{ booking.end_time|time:"g:i A" }}</td></tr>
+                <tr><th>Contact</th><td>{{ booking.customer_email }} &middot; {{ booking.customer_phone }}</td></tr>
+                {% if booking.customer_message %}<tr><th>Your Notes</th><td>{{ booking.customer_message }}</td></tr>{% endif %}
+                {% if booking.cancellation_reason %}<tr><th>Cancellation Reason</th><td>{{ booking.cancellation_reason }}</td></tr>{% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if can_cancel %}
+        <form method="post" action="{% url 'dashboard:customer_booking_cancel' booking.pk %}" onsubmit="return confirm('Cancel this appointment?');">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ cancel_form.reason.id_for_label }}">{{ cancel_form.reason.label }}</label>
+                {{ cancel_form.reason }}
+            </div>
+            <button type="submit" class="btn btn-danger btn-sm">Cancel Appointment</button>
+        </form>
+    {% elif cancel_hint %}
+        <p class="text-muted mb-0" style="font-size:0.9rem;">{{ cancel_hint }}</p>
+    {% endif %}
+</div>
+{% endblock %}

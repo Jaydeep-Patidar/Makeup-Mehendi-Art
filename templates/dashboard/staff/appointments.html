@@ -1,0 +1,32 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Assigned Appointments — {{ business.business_name }}{% endblock %}
+{% block sidebar %}{% include 'dashboard/staff/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size:2.2rem;">Assigned Appointments</h1>
+<div class="filter-bar" style="justify-content:flex-start;">
+    <a href="{% url 'dashboard:staff_appointments' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All</a>
+    {% for code, label in status_choices %}
+        <a href="?status={{ code }}" class="filter-pill {% if status_filter == code %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Reference</th><th>Client</th><th>Service</th><th>Date &amp; Time</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for b in appointments %}
+            <tr>
+                <td><strong>{{ b.booking_reference }}</strong></td>
+                <td>{{ b.customer_name }}</td>
+                <td>{{ b.service.title }}</td>
+                <td>{{ b.appointment_date }} &middot; {{ b.start_time|time:"g:i A" }}</td>
+                <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                <td><a href="{% url 'dashboard:staff_appointment_detail' b.pk %}" class="btn btn-outline btn-sm">Manage</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center text-muted">No assigned appointments found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}
