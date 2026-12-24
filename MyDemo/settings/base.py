@@ -5,7 +5,7 @@ Environment-specific overrides live in dev.py and prod.py.
 
 import os
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 # Build paths inside the project: BASE_DIR = Demo/MyDemo/
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -44,7 +44,13 @@ def parse_database_url(url: str) -> dict:
     parsed = urlparse(url)
     scheme = parsed.scheme.lower()
     if scheme in ('postgres', 'postgresql'):
-        return {
+        query = parse_qs(parsed.query)
+        options = {}
+        if 'sslmode' in query:
+            options['sslmode'] = query['sslmode'][0]
+        if 'channel_binding' in query:
+            options['channel_binding'] = query['channel_binding'][0]
+        cfg = {
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': parsed.path.lstrip('/'),
             'USER': parsed.username or '',
@@ -52,7 +58,11 @@ def parse_database_url(url: str) -> dict:
             'HOST': parsed.hostname or 'localhost',
             'PORT': str(parsed.port or 5432),
             'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '60')),
+            'CONN_HEALTH_CHECKS': True,
         }
+        if options:
+            cfg['OPTIONS'] = options
+        return cfg
     if scheme == 'sqlite':
         path = parsed.path.lstrip('/') if parsed.path else str(BASE_DIR / 'db.sqlite3')
         return {
