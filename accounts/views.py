@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from bookings.services import claim_guest_bookings
 from .forms import LoginForm, RegisterForm
 from .permissions import redirect_for_role
 
@@ -20,7 +21,14 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            messages.success(request, f'Welcome back, {user.first_name or user.username}!')
+            claimed = claim_guest_bookings(user)
+            if claimed:
+                messages.success(
+                    request,
+                    f'Welcome back, {user.first_name or user.username}! We linked {claimed} previous appointment(s) to your account.',
+                )
+            else:
+                messages.success(request, f'Welcome back, {user.first_name or user.username}!')
             if next_url and url_has_allowed_host_and_scheme(
                 url=next_url,
                 allowed_hosts={request.get_host()},
@@ -47,7 +55,14 @@ def register_view(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
-            messages.success(request, 'Your account has been created. Welcome!')
+            claimed = claim_guest_bookings(user)
+            if claimed:
+                messages.success(
+                    request,
+                    f'Your account has been created and we linked {claimed} previous appointment(s) matching your email!',
+                )
+            else:
+                messages.success(request, 'Your account has been created. Welcome!')
             return redirect('dashboard:customer_overview')
     else:
         form = RegisterForm()

@@ -384,6 +384,68 @@ class BookingEngineTests(BasePlatformSetupMixin, TestCase):
         )
         self.assertEqual(adjacent.end_time, datetime.time(14, 0))
 
+    def test_guest_booking_auto_linked_on_register_and_login_without_stealing(self):
+        # 1. Guest books, then registers with same email (different casing)
+        guest_booking = create_booking_atomic(
+            service=self.service,
+            appointment_date=self.future_monday,
+            start_time=datetime.time(10, 0),
+            customer_name='Guest Bride',
+            customer_email='GuestBride@Test.Local',
+            customer_phone='9000000011',
+            assigned_staff=self.staff_profile,
+            customer_user=None,
+            send_notifications=False,
+        )
+        self.assertIsNone(guest_booking.customer)
+        reg = self.client.post(reverse('register'), {
+            'full_name': 'Guest Bride',
+            'email': 'guestbride@test.local',
+            'phone': '9000000011',
+            'password1': 'LuxuryBridal#2026',
+            'password2': 'LuxuryBridal#2026',
+        })
+        self.assertRedirects(reg, reverse('dashboard:customer_overview'))
+        guest_booking.refresh_from_db()
+        new_user = User.objects.get(email='guestbride@test.local')
+        self.assertEqual(guest_booking.customer, new_user)
+        dash = self.client.get(reverse('dashboard:customer_bookings'))
+        self.assertContains(dash, guest_booking.booking_reference)
+        self.client.post(reverse('logout'))
+
+        # 2. Guest books using an existing customer's email -> linked on login
+        existing_guest = create_booking_atomic(
+            service=self.service,
+            appointment_date=self.future_monday,
+            start_time=datetime.time(11, 0),
+            customer_name='Asha',
+            customer_email='CUST@test.local',
+            customer_phone='9000000012',
+            assigned_staff=self.staff_profile,
+            customer_user=None,
+            send_notifications=False,
+        )
+        # 3. Booking already owned by other_customer with same email MUST NOT be stolen
+        owned_other = create_booking_atomic(
+            service=self.service,
+            appointment_date=self.future_monday,
+            start_time=datetime.time(12, 0),
+            customer_name='Meera Owned',
+            customer_email='cust@test.local',
+            customer_phone='9000000013',
+            assigned_staff=self.staff_profile,
+            customer_user=self.other_customer,
+            send_notifications=False,
+        )
+        self.client.post(reverse('login'), {
+            'identifier': 'cust@test.local',
+            'password': 'StrongPass#123',
+        })
+        existing_guest.refresh_from_db()
+        owned_other.refresh_from_db()
+        self.assertEqual(existing_guest.customer, self.customer_user)
+        self.assertEqual(owned_other.customer, self.other_customer)
+
     def test_booking_cancellation_and_notifications(self):
         b = create_booking_atomic(
             service=self.service,

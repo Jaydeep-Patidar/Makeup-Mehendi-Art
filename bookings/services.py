@@ -403,6 +403,26 @@ def _dispatch_new_booking_notifications(booking: Booking) -> None:
     )
 
 
+def claim_guest_bookings(user) -> int:
+    """
+    Link unauthenticated guest bookings matching user.email to this account.
+    Only touches rows where customer is NULL so existing owners are never overwritten.
+    Note: In high-security production deployments, enable email verification before
+    auto-claiming guest bookings.
+    """
+    if not user or not user.is_authenticated:
+        return 0
+    email = (user.email or '').strip()
+    if not email and '@' in (user.username or ''):
+        email = user.username.strip()
+    if not email:
+        return 0
+    return Booking.objects.filter(
+        customer__isnull=True,
+        customer_email__iexact=email,
+    ).update(customer=user)
+
+
 def can_cancel_booking(booking: Booking, actor, is_admin: bool = False) -> tuple[bool, str]:
     """Check whether actor is allowed to cancel booking under studio rules."""
     if booking.status not in Booking.ACTIVE_STATUSES:
