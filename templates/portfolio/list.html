@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Portfolio — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container container-narrow">
+        <span class="eyebrow">Our Work</span>
+        <h1>Studio Portfolio</h1>
+        <div class="divider"></div>
+        <p>Browse curated bridal looks, party glam transformations, and intricate mehendi designs.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="filter-bar">
+            <a href="{% url 'portfolio:list' %}" class="filter-pill {% if not active_category %}active{% endif %}">All</a>
+            {% for code, label in categories %}
+                <a href="{% url 'portfolio:list' %}?category={{ code }}" class="filter-pill {% if active_category == code %}active{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="grid grid-3">
+            {% for item in portfolio_items %}
+                <div class="portfolio-card"
+                     data-lightbox
+                     data-image="{{ item.image.url }}"
+                     data-title="{{ item.title }}"
+                     data-description="{{ item.description }}"
+                     tabindex="0"
+                     role="button"
+                     aria-label="Inspect {{ item.title }}">
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+                    <div class="portfolio-overlay">
+                        <span class="eyebrow" style="color:var(--blush);margin-bottom:0.2rem;">{{ item.get_category_display }}</span>
+                        <h3>{{ item.title }}</h3>
+                        {% if item.description %}<p>{{ item.description|truncatewords:14 }}</p>{% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <h3>No portfolio items found</h3>
+                    <a href="{% url 'portfolio:list' %}" class="btn btn-outline btn-sm mt-1">View All</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% include 'partials/pagination.html' %}
+    </div>
+</section>
+
+<div id="portfolioLightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Portfolio preview">
+    <div class="lightbox-content">
+        <button id="lightboxClose" class="lightbox-close" aria-label="Close preview">&times;</button>
+        <img id="lightboxImg" src="" alt="">
+        <div class="lightbox-caption">
+            <h3 id="lightboxTitle"></h3>
+            <p id="lightboxDesc" class="mb-0"></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

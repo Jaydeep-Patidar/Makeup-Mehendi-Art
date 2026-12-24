@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Book an Appointment — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container container-narrow">
+        <span class="eyebrow">Reserve Your Session</span>
+        <h1>Book an Appointment</h1>
+        <div class="divider"></div>
+        <p>Select your service and preferred date to see real-time available time slots.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width:780px;">
+        <div class="form-card">
+            <form method="post" id="bookingForm" novalidate>
+                {% csrf_token %}
+                {{ form.website }}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-error mb-2">
+                        <span>{% for err in form.non_field_errors %}{{ err }} {% endfor %}</span>
+                    </div>
+                {% endif %}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.service.id_for_label }}">{{ form.service.label }}</label>
+                        {{ form.service }}
+                        {% if form.service.errors %}<ul class="form-error">{% for e in form.service.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.assigned_staff.id_for_label }}">{{ form.assigned_staff.label }}</label>
+                        {{ form.assigned_staff }}
+                        {% if form.assigned_staff.errors %}<ul class="form-error">{% for e in form.assigned_staff.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.appointment_date.id_for_label }}">{{ form.appointment_date.label }}</label>
+                        <input type="date" name="appointment_date" id="id_appointment_date"
+                               class="form-control" min="{{ today_iso }}"
+                               value="{{ form.appointment_date.value|default:'' }}" required>
+                        {% if form.appointment_date.errors %}<ul class="form-error">{% for e in form.appointment_date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.start_time.id_for_label }}">{{ form.start_time.label }}</label>
+                        {{ form.start_time }}
+                        <div class="form-help">Choose a live slot below or enter an exact time.</div>
+                        {% if form.start_time.errors %}<ul class="form-error">{% for e in form.start_time.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                </div>
+
+                <div id="availabilityBox" class="form-group" style="display:none;background:var(--cream);padding:1rem;border-radius:var(--radius-sm);">
+                    <strong style="font-size:0.88rem;color:var(--espresso);">Live Available Slots</strong>
+                    <div id="availabilityStatus" class="form-help"></div>
+                    <div id="slotGrid" class="slot-grid"></div>
+                </div>
+
+                <hr style="border:none;border-top:1px solid var(--border-warm);margin:1.5rem 0;">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }}</label>
+                        {{ form.customer_name }}
+                        {% if form.customer_name.errors %}<ul class="form-error">{% for e in form.customer_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.customer_phone.id_for_label }}">{{ form.customer_phone.label }}</label>
+                        {{ form.customer_phone }}
+                        {% if form.customer_phone.errors %}<ul class="form-error">{% for e in form.customer_phone.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.customer_email.id_for_label }}">{{ form.customer_email.label }}</label>
+                    {{ form.customer_email }}
+                    {% if form.customer_email.errors %}<ul class="form-error">{% for e in form.customer_email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.customer_message.id_for_label }}">{{ form.customer_message.label }}</label>
+                    {{ form.customer_message }}
+                </div>
+
+                <div class="flex-wrap" style="justify-content:space-between;">
+                    <button type="submit" class="btn btn-primary">Confirm Booking Request</button>
+                    {% if business.whatsapp_url %}
+                        <a href="{{ business.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Need Help? WhatsApp Us</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const serviceEl = document.getElementById('id_service');
+    const staffEl = document.getElementById('id_assigned_staff');
+    const dateEl = document.getElementById('id_appointment_date');
+    const timeEl = document.getElementById('id_start_time');
+    const box = document.getElementById('availabilityBox');
+    const statusEl = document.getElementById('availabilityStatus');
+    const gridEl = document.getElementById('slotGrid');
+
+    async function loadSlots() {
+        const service = serviceEl.value;
+        const date = dateEl.value;
+        const staff = staffEl ? staffEl.value : '';
+        if (!service || !date) {
+            box.style.display = 'none';
+            return;
+        }
+        box.style.display = 'block';
+        statusEl.textContent = 'Checking real-time availability...';
+        gridEl.innerHTML = '';
+
+        try {
+            const params = new URLSearchParams({ service, date });
+            if (staff) params.set('staff', staff);
+            const res = await fetch(`{% url 'booking:availability' %}?${params.toString()}`);
+            const data = await res.json();
+            if (!res.ok) {
+                statusEl.textContent = data.error || 'Could not load slots.';
+                return;
+            }
+            if (!data.available) {
+                statusEl.textContent = data.closed_reason || 'No slots available on this date.';
+                return;
+            }
+            statusEl.textContent = `Session duration: ${data.service_duration_minutes} minutes. Select a slot below:`;
+            data.slots.forEach((slot) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'slot-btn';
+                btn.textContent = slot.start_time;
+                btn.title = slot.label;
+                btn.disabled = !slot.available;
+                if (timeEl.value && timeEl.value.slice(0, 5) === slot.start_time) {
+                    btn.classList.add('selected');
+                }
+                btn.addEventListener('click', () => {
+                    gridEl.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    timeEl.value = slot.start_time;
+                });
+                gridEl.appendChild(btn);
+            });
+        } catch (err) {
+            statusEl.textContent = 'Unable to fetch availability right now. You may still submit a request.';
+        }
+    }
+
+    serviceEl.addEventListener('change', loadSlots);
+    dateEl.addEventListener('change', loadSlots);
+    if (staffEl) staffEl.addEventListener('change', loadSlots);
+    if (serviceEl.value && dateEl.value) loadSlots();
+});
+</script>
+{% endblock %}

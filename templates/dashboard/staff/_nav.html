@@ -1,0 +1,9 @@
+<div class="sidebar-title">Artist Portal</div>
+<ul class="sidebar-nav">
+    <li><a href="{% url 'dashboard:staff_overview' %}" class="{% if request.resolver_match.url_name == 'staff_overview' %}active{% endif %}">Overview</a></li>
+    <li><a href="{% url 'dashboard:staff_appointments' %}" class="{% if 'staff_appointment' in request.resolver_match.url_name %}active{% endif %}">Assigned Appointments</a></li>
+    <li><a href="{% url 'dashboard:staff_schedule' %}" class="{% if request.resolver_match.url_name == 'staff_schedule' %}active{% endif %}">My Schedule</a></li>
+    {% if is_admin_role %}
+        <li><a href="{% url 'dashboard:admin_overview' %}">Admin Dashboard &rarr;</a></li>
+    {% endif %}
+</ul>

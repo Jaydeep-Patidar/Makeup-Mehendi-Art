@@ -1,0 +1,55 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Edit Service — {{ service.title }}{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<p class="mb-2"><a href="{% url 'dashboard:admin_services' %}">&larr; Back to Services</a></p>
+<div class="grid grid-2" style="align-items:start;">
+    <div class="form-card">
+        <h1 style="font-size:2rem;">Edit Service</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="form-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Save Service</button>
+        </form>
+    </div>
+
+    <div class="form-card">
+        <h3>Additional Gallery Images</h3>
+        <form method="post" enctype="multipart/form-data" class="mb-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_image">
+            {% for field in img_form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="form-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-outline btn-sm">Upload Image</button>
+        </form>
+        <div class="grid grid-2">
+            {% for img in service.images.all %}
+                <div class="card card-static">
+                    <img src="{{ img.image.url }}" alt="{{ img.caption }}" style="aspect-ratio:4/3;object-fit:cover;">
+                    <div style="padding:0.5rem;">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_image">
+                            <input type="hidden" name="image_id" value="{{ img.pk }}">
+                            <button type="submit" class="btn btn-danger btn-sm btn-block">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">No extra gallery images uploaded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

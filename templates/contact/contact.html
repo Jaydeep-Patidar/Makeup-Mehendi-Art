@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container container-narrow">
+        <span class="eyebrow">Get in Touch</span>
+        <h1>Contact the Studio</h1>
+        <div class="divider"></div>
+        <p>Have a question about bridal packages, event dates, or group bookings? We would love to hear from you.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="grid grid-2" style="gap:2.5rem;align-items:start;">
+            <div>
+                <div class="form-card mb-3">
+                    <h3>Studio Details</h3>
+                    {% if business.email %}
+                        <p><strong>Email:</strong> <a href="mailto:{{ business.email }}">{{ business.email }}</a></p>
+                    {% endif %}
+                    {% if business.phone %}
+                        <p><strong>Phone:</strong> <a href="tel:{{ business.phone }}">{{ business.phone }}</a></p>
+                    {% endif %}
+                    {% if business.address %}
+                        <p><strong>Address:</strong> {{ business.address }}</p>
+                    {% endif %}
+                    <div class="flex-wrap mt-2">
+                        {% if business.whatsapp_url %}
+                            <a href="{{ business.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Chat on WhatsApp</a>
+                        {% endif %}
+                        {% if business.instagram_url %}
+                            <a href="{{ business.instagram_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Instagram</a>
+                        {% endif %}
+                        {% if business.google_maps_link %}
+                            <a href="{{ business.google_maps_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open Maps</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if business.google_maps_embed_url %}
+                    <div class="card card-static">
+                        <iframe src="{{ business.google_maps_embed_url }}"
+                                width="100%" height="280"
+                                style="border:0;" loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Studio location map"></iframe>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-card">
+                <h2 style="font-size:2rem;">Send an Enquiry</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.website }}
+                    {% for field in form %}
+                        {% if field.name != 'website' %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <ul class="form-error">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

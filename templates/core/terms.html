@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Terms &amp; Conditions — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container container-narrow">
+        <span class="eyebrow">Legal</span>
+        <h1>Terms &amp; Conditions</h1>
+    </div>
+</section>
+<section class="section section-white">
+    <div class="container container-narrow">
+        <h3>Appointments &amp; Confirmation</h3>
+        <p>Submitted booking requests begin in <strong>Pending</strong> status and are confirmed once reviewed by our studio team. Please arrive on time so your artist can deliver the complete scheduled session.</p>
+        <h3>Cancellations &amp; Rescheduling</h3>
+        <p>Eligible upcoming appointments may be cancelled from your customer dashboard at least <strong>{{ business.min_cancellation_hours }} hours</strong> prior to the scheduled start time. For last-minute changes, please contact the studio directly.</p>
+        <h3>Service Duration &amp; Pricing</h3>
+        <p>Listed durations reflect standard session times. Final custom packages, travel fees, or bridal add-ons are confirmed directly during consultation.</p>
+        <h3>Portfolio Usage</h3>
+        <p>All imagery displayed in the studio portfolio belongs to {{ business.business_name }} or is published with client consent and may not be reproduced without permission.</p>
+    </div>
+</section>
+{% endblock %}

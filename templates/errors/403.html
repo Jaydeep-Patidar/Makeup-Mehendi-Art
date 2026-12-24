@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Access Denied — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container container-narrow text-center">
+        <span class="eyebrow">Error 403</span>
+        <h1>Access Restricted</h1>
+        <p>You do not have permission to view this page. If you believe this is a mistake, please sign in with an authorized account or contact the studio.</p>
+        <div class="hero-cta" style="justify-content:center;">
+            <a href="{% url 'home' %}" class="btn btn-primary">Return Home</a>
+            <a href="{% url 'login' %}" class="btn btn-outline">Sign In</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Admin Overview — {{ business.business_name }}{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+    <div>
+        <span class="eyebrow">Business Overview</span>
+        <h1 style="font-size:2.2rem;margin-bottom:0;">Studio Dashboard</h1>
+    </div>
+    <div class="flex-wrap">
+        <a href="{% url 'dashboard:admin_calendar' %}" class="btn btn-outline btn-sm">Calendar</a>
+        <a href="{% url 'dashboard:admin_reports' %}" class="btn btn-primary btn-sm">Reports</a>
+    </div>
+</div>
+
+<div class="grid grid-4 mb-3">
+    <div class="stat-card"><div class="stat-label">Total Bookings</div><div class="stat-value">{{ stats.total_bookings }}</div></div>
+    <div class="stat-card"><div class="stat-label">Pending Approval</div><div class="stat-value">{{ stats.pending }}</div></div>
+    <div class="stat-card"><div class="stat-label">Confirmed</div><div class="stat-value">{{ stats.confirmed }}</div></div>
+    <div class="stat-card"><div class="stat-label">Estimated Revenue</div><div class="stat-value">&#8377;{{ stats.revenue|floatformat:0 }}</div></div>
+    <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value">{{ stats.completed }}</div></div>
+    <div class="stat-card"><div class="stat-label">Customers</div><div class="stat-value">{{ stats.customers }}</div></div>
+    <div class="stat-card"><div class="stat-label">Active Staff</div><div class="stat-value">{{ stats.staff }}</div></div>
+    <div class="stat-card"><div class="stat-label">New Enquiries</div><div class="stat-value">{{ stats.new_enquiries }}</div></div>
+</div>
+
+<div class="form-card mb-3">
+    <div class="flex-wrap" style="justify-content:space-between;margin-bottom:1rem;">
+        <h3 class="mb-0">Recent Bookings</h3>
+        <a href="{% url 'dashboard:admin_bookings' %}" style="font-size:0.88rem;">Manage all &rarr;</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Ref</th><th>Client</th><th>Service</th><th>Date</th><th>Artist</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for b in recent_bookings %}
+                <tr>
+                    <td><strong>{{ b.booking_reference }}</strong></td>
+                    <td>{{ b.customer_name }}</td>
+                    <td>{{ b.service.title }}</td>
+                    <td>{{ b.appointment_date }}</td>
+                    <td>{% if b.assigned_staff %}{{ b.assigned_staff.display_name }}{% else %}Unassigned{% endif %}</td>
+                    <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                    <td><a href="{% url 'dashboard:admin_booking_detail' b.pk %}" class="btn btn-outline btn-sm">Open</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-muted text-center">No bookings yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

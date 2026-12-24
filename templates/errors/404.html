@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container container-narrow text-center">
+        <span class="eyebrow">Error 404</span>
+        <h1>Page Not Found</h1>
+        <p>The page you are looking for may have moved or no longer exists.</p>
+        <div class="hero-cta" style="justify-content:center;">
+            <a href="{% url 'home' %}" class="btn btn-primary">Return Home</a>
+            <a href="{% url 'services:list' %}" class="btn btn-outline">Explore Services</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

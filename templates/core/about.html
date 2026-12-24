@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}About Us — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div class="container container-narrow">
+        <span class="eyebrow">Our Story</span>
+        <h1>Beauty Meets Tradition</h1>
+        <div class="divider"></div>
+        <p>{{ business.business_name }} blends refined modern makeup artistry with timeless Indian mehendi traditions for weddings, festivals, and special occasions.</p>
+    </div>
+</section>
+
+<section class="section section-white">
+    <div class="container container-narrow">
+        <h2>Our Craft &amp; Philosophy</h2>
+        <p>Whether you envision soft, luminous bridal elegance or bold editorial glam, we work closely with every client to design looks that honor your individuality, attire, and celebration lighting. Our mehendi designs unite classic bridal motifs with delicate contemporary patterns using natural, skin-safe henna.</p>
+        <div class="grid grid-2 mt-3">
+            <div class="card card-static" style="padding:1.5rem;">
+                <h3>Makeup Expertise</h3>
+                <p class="mb-0">Bridal, engagement, sangeet, HD, airbrush, party, editorial, and subtle grooming tailored to last comfortably through every ritual and photograph.</p>
+            </div>
+            <div class="card card-static" style="padding:1.5rem;">
+                <h3>Mehendi Artistry</h3>
+                <p class="mb-0">Custom bridal storytelling motifs, floral Arabic trails, and minimalist festive patterns designed for rich, long-lasting natural color.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if artists %}
+<section class="section section-cream">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow">Our Team</span>
+            <h2>Meet the Artists</h2>
+            <div class="divider"></div>
+        </div>
+        <div class="grid grid-3">
+            {% for artist in artists %}
+                <article class="card card-static text-center" style="padding:1.75rem;">
+                    {% if artist.avatar %}
+                        <img src="{{ artist.avatar.url }}" alt="{{ artist.display_name }}" class="avatar" style="width:96px;height:96px;margin:0 auto 1rem;" loading="lazy">
+                    {% else %}
+                        <div class="avatar" style="width:96px;height:96px;font-size:2rem;margin:0 auto 1rem;">{{ artist.display_name|slice:":1"|upper }}</div>
+                    {% endif %}
+                    <h3 class="mb-0">{{ artist.display_name }}</h3>
+                    <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.6rem;">{{ artist.title }} &middot; {{ artist.get_specialty_display }}</p>
+                    {% if artist.bio %}<p class="mb-0" style="font-size:0.92rem;">{{ artist.bio }}</p>{% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="container text-center">
+        <h2>Begin Your Bridal Consultation</h2>
+        <p>Reserve your preferred date or send us an enquiry to discuss your event timeline.</p>
+        <div class="hero-cta" style="justify-content:center;">
+            <a href="{% url 'booking:create' %}" class="btn btn-primary">Book Appointment</a>
+            <a href="{% url 'contact:contact' %}" class="btn btn-outline">Contact Us</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Something Went Wrong — {{ business.business_name }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container container-narrow text-center">
+        <span class="eyebrow">Error 500</span>
+        <h1>Unexpected Studio Error</h1>
+        <p>We encountered a temporary issue while loading this page. Please try again in a moment.</p>
+        <div class="hero-cta" style="justify-content:center;">
+            <a href="{% url 'home' %}" class="btn btn-primary">Return Home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

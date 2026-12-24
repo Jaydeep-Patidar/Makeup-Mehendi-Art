@@ -1,0 +1,54 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Reports — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+    <h1 style="font-size:2.2rem;margin-bottom:0;">Business Reports</h1>
+    <a href="?start={{ start }}&amp;end={{ end }}&amp;export=csv" class="btn btn-primary btn-sm">Export CSV</a>
+</div>
+
+<form method="get" class="form-card mb-3 flex-wrap">
+    <div><label for="start" class="sr-only">Start Date</label><input type="date" id="start" name="start" value="{{ start }}" class="form-control"></div>
+    <div><label for="end" class="sr-only">End Date</label><input type="date" id="end" name="end" value="{{ end }}" class="form-control"></div>
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+    <a href="{% url 'dashboard:admin_reports' %}" class="btn btn-ghost btn-sm">Reset</a>
+</form>
+
+<div class="grid grid-2 mb-3">
+    <div class="stat-card"><div class="stat-label">Bookings in Range</div><div class="stat-value">{{ total_count }}</div></div>
+    <div class="stat-card"><div class="stat-label">Confirmed/Completed Revenue</div><div class="stat-value">&#8377;{{ total_revenue|floatformat:0 }}</div></div>
+</div>
+
+<div class="grid grid-2">
+    <div class="form-card">
+        <h3>By Status</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Status</th><th>Count</th></tr></thead>
+                <tbody>
+                {% for row in by_status %}
+                    <tr><td><span class="badge badge-{{ row.status|lower }}">{{ row.status }}</span></td><td>{{ row.count }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="2" class="text-muted">No data.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="form-card">
+        <h3>By Service</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Service</th><th>Bookings</th><th>Revenue</th></tr></thead>
+                <tbody>
+                {% for row in by_service %}
+                    <tr><td>{{ row.service__title }}</td><td>{{ row.count }}</td><td>&#8377;{{ row.revenue|default:0|floatformat:0 }}</td></tr>
+                {% empty %}
+                    <tr><td colspan="3" class="text-muted">No data.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

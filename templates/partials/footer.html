@@ -1,0 +1,61 @@
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <h3>{{ business.business_name }}</h3>
+                <p>{{ business.tagline|default:"Bespoke bridal makeup and intricate mehendi artistry crafted for your most cherished celebrations." }}</p>
+                <div class="flex-wrap mt-2">
+                    {% if business.whatsapp_url %}
+                        <a href="{{ business.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="color:var(--blush);border-color:rgba(238,216,212,0.4);">WhatsApp</a>
+                    {% endif %}
+                    {% if business.instagram_url %}
+                        <a href="{{ business.instagram_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="color:var(--blush);border-color:rgba(238,216,212,0.4);">Instagram</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <h4>Studio</h4>
+                <ul class="footer-list">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'about' %}">About Us</a></li>
+                    <li><a href="{% url 'services:list' %}">Services</a></li>
+                    <li><a href="{% url 'portfolio:list' %}">Portfolio</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4>Client Care</h4>
+                <ul class="footer-list">
+                    <li><a href="{% url 'booking:create' %}">Book Appointment</a></li>
+                    <li><a href="{% url 'contact:contact' %}">Contact Us</a></li>
+                    <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'terms' %}">Terms &amp; Conditions</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4>Get in Touch</h4>
+                <ul class="footer-list">
+                    {% if business.email %}
+                        <li>Email: <a href="mailto:{{ business.email }}">{{ business.email }}</a></li>
+                    {% endif %}
+                    {% if business.phone %}
+                        <li>Phone: <a href="tel:{{ business.phone }}">{{ business.phone }}</a></li>
+                    {% endif %}
+                    {% if business.address %}
+                        <li>{{ business.address }}</li>
+                    {% endif %}
+                    {% if business.google_maps_link %}
+                        <li><a href="{{ business.google_maps_link }}" target="_blank" rel="noopener noreferrer">View on Google Maps &rarr;</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; {% now "Y" %} {{ business.business_name }}. All rights reserved.</span>
+            <span>Bridal Makeup &amp; Mehendi Studio</span>
+        </div>
+    </div>
+</footer>

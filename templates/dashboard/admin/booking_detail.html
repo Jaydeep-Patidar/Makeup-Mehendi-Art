@@ -1,0 +1,51 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Booking {{ booking.booking_reference }} — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<p class="mb-2"><a href="{% url 'dashboard:admin_bookings' %}">&larr; Back to Bookings</a></p>
+<div class="grid grid-2" style="align-items:start;">
+    <div class="form-card">
+        <div class="flex-wrap" style="justify-content:space-between;margin-bottom:1rem;">
+            <h1 style="font-size:1.9rem;margin-bottom:0;">{{ booking.booking_reference }}</h1>
+            <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+        </div>
+        <div class="table-wrap mb-3">
+            <table>
+                <tbody>
+                    <tr><th>Client</th><td>{{ booking.customer_name }}</td></tr>
+                    <tr><th>Email</th><td>{{ booking.customer_email }}</td></tr>
+                    <tr><th>Phone</th><td>{{ booking.customer_phone }}</td></tr>
+                    <tr><th>Service</th><td>{{ booking.service.title }} ({{ booking.service.duration_minutes }} mins)</td></tr>
+                    <tr><th>Schedule</th><td>{{ booking.appointment_date }} &middot; {{ booking.start_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</td></tr>
+                    {% if booking.customer_message %}<tr><th>Client Message</th><td>{{ booking.customer_message }}</td></tr>{% endif %}
+                </tbody>
+            </table>
+        </div>
+        <form method="post" class="flex-wrap">
+            {% csrf_token %}
+            <button type="submit" name="quick_action" value="Confirmed" class="btn btn-primary btn-sm">Approve / Confirm</button>
+            <button type="submit" name="quick_action" value="Completed" class="btn btn-dark btn-sm">Mark Completed</button>
+            <button type="submit" name="quick_action" value="Rejected" class="btn btn-outline btn-sm">Reject</button>
+            <button type="submit" name="quick_action" value="cancel" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this booking?');">Cancel</button>
+        </form>
+    </div>
+
+    <div class="form-card">
+        <h3>Edit Assignment &amp; Details</h3>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-error mb-2"><span>{% for e in form.non_field_errors %}{{ e }} {% endfor %}</span></div>
+            {% endif %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="form-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

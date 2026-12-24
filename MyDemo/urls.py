@@ -1,48 +1,41 @@
-"""
-URL configuration for MyDemo project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-from django.contrib import admin
-from django.urls import path
-from home import views
-# from accounts import views
-# from home.views import *
-from django.urls import path, include
+"""Root URL configuration for Makeup & Mehendi Art."""
 
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
+from django.urls import include, path
+from core import views as core_views
+from core.sitemaps import ServiceSitemap, StaticViewSitemap
+
+sitemaps = {
+    'static': StaticViewSitemap,
+    'services': ServiceSitemap,
+}
+
+handler403 = 'core.views.custom_403'
+handler404 = 'core.views.custom_404'
+handler500 = 'core.views.custom_500'
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.home_demo, name='index'),
-    path('home/', views.home_view, name='home'),  # Home page
-    path('portfolio/', views.portfolio, name='portfolio'),
-    path('services/', views.service_list, name='service_list'),
-    path('contact/', views.contact_view, name='contact'),
-    path('booking/', views.booking_page, name='booking_page'),
-    path('booking/data/', views.booking_data, name='booking_data'),
-    # path('booking/calendar/', views.booking_calendar, name='booking_calendar'),
-    # path('login/', views.login_view, name='login'),
-    # path('register/', views.register_view, name='register'),
+    path('', core_views.home_view, name='home'),
+    path('home/', core_views.home_view, name='home_alias'),
+    path('about/', core_views.about_view, name='about'),
+    path('privacy-policy/', core_views.privacy_policy_view, name='privacy_policy'),
+    path('terms/', core_views.terms_view, name='terms'),
+    path('robots.txt', core_views.robots_txt, name='robots_txt'),
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
+    path('health/', core_views.health_check, name='health_check'),
 
-    path('accounts/', include('accounts.accounts_url')),  # Include the accounts app's URLs
-
-
-
+    # Modular apps
+    path('accounts/', include('accounts.accounts_url')),
+    path('services/', include('services.urls')),
+    path('portfolio/', include('portfolio.urls')),
+    path('booking/', include('bookings.urls')),
+    path('contact/', include('contact.urls')),
+    path('dashboard/', include('dashboard.urls')),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

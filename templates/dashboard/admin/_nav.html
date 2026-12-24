@@ -1,0 +1,14 @@
+<div class="sidebar-title">Admin Console</div>
+<ul class="sidebar-nav">
+    <li><a href="{% url 'dashboard:admin_overview' %}" class="{% if request.resolver_match.url_name == 'admin_overview' %}active{% endif %}">Overview</a></li>
+    <li><a href="{% url 'dashboard:admin_bookings' %}" class="{% if 'admin_booking' in request.resolver_match.url_name %}active{% endif %}">Bookings</a></li>
+    <li><a href="{% url 'dashboard:admin_calendar' %}" class="{% if request.resolver_match.url_name == 'admin_calendar' %}active{% endif %}">Calendar</a></li>
+    <li><a href="{% url 'dashboard:admin_customers' %}" class="{% if request.resolver_match.url_name == 'admin_customers' %}active{% endif %}">Customers</a></li>
+    <li><a href="{% url 'dashboard:admin_staff' %}" class="{% if 'admin_staff' in request.resolver_match.url_name %}active{% endif %}">Staff</a></li>
+    <li><a href="{% url 'dashboard:admin_services' %}" class="{% if 'admin_service' in request.resolver_match.url_name %}active{% endif %}">Services</a></li>
+    <li><a href="{% url 'dashboard:admin_portfolio' %}" class="{% if 'admin_portfolio' in request.resolver_match.url_name %}active{% endif %}">Portfolio</a></li>
+    <li><a href="{% url 'dashboard:admin_testimonials' %}" class="{% if request.resolver_match.url_name == 'admin_testimonials' %}active{% endif %}">Testimonials</a></li>
+    <li><a href="{% url 'dashboard:admin_enquiries' %}" class="{% if request.resolver_match.url_name == 'admin_enquiries' %}active{% endif %}">Enquiries</a></li>
+    <li><a href="{% url 'dashboard:admin_settings' %}" class="{% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}">Business Settings</a></li>
+    <li><a href="{% url 'dashboard:admin_reports' %}" class="{% if request.resolver_match.url_name == 'admin_reports' %}active{% endif %}">Reports</a></li>
+</ul>

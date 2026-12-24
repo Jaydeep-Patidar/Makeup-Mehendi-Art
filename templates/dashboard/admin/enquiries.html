@@ -1,0 +1,41 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Contact Enquiries — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<h1 style="font-size:2.2rem;">Contact Enquiries</h1>
+<div class="filter-bar" style="justify-content:flex-start;">
+    <a href="{% url 'dashboard:admin_enquiries' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All</a>
+    {% for code, label in status_choices %}
+        <a href="?status={{ code }}" class="filter-pill {% if status_filter == code %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+<div class="grid" style="gap:1rem;">
+    {% for e in enquiries %}
+        <div class="form-card">
+            <div class="flex-wrap" style="justify-content:space-between;">
+                <div>
+                    <strong style="color:var(--espresso);">{{ e.name }}</strong> &middot; <a href="mailto:{{ e.email }}">{{ e.email }}</a>
+                    {% if e.phone %} &middot; {{ e.phone }}{% endif %}
+                </div>
+                <span class="badge badge-{{ e.status|slugify }}">{{ e.status }}</span>
+            </div>
+            {% if e.subject %}<p class="mt-1 mb-0"><strong>{{ e.subject }}</strong></p>{% endif %}
+            <p class="mt-1" style="white-space:pre-line;">{{ e.message }}</p>
+            <form method="post" class="flex-wrap">
+                {% csrf_token %}
+                <input type="hidden" name="enquiry_id" value="{{ e.pk }}">
+                <select name="status" class="form-control" style="width:160px;">
+                    {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if e.status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="admin_notes" value="{{ e.admin_notes }}" placeholder="Internal notes..." class="form-control" style="flex:1;min-width:180px;">
+                <button type="submit" class="btn btn-outline btn-sm">Update</button>
+            </form>
+        </div>
+    {% empty %}
+        <div class="empty-state"><p class="mb-0 text-muted">No enquiries found.</p></div>
+    {% endfor %}
+</div>
+{% include 'partials/pagination.html' %}
+{% endblock %}

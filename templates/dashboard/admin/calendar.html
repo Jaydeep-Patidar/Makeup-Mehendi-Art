@@ -1,0 +1,74 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Appointment Calendar — Admin{% endblock %}
+{% block sidebar %}{% include 'dashboard/admin/_nav.html' %}{% endblock %}
+{% block dashboard_content %}
+<div class="dashboard-header">
+    <h1 style="font-size:2.2rem;margin-bottom:0;">Private Appointment Calendar</h1>
+    <div class="flex-wrap">
+        <button type="button" id="calPrev" class="btn btn-outline btn-sm">&larr; Prev</button>
+        <strong id="calMonthLabel" style="min-width:140px;text-align:center;"></strong>
+        <button type="button" id="calNext" class="btn btn-outline btn-sm">Next &rarr;</button>
+    </div>
+</div>
+<div class="form-card">
+    <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const grid = document.getElementById('calendarGrid');
+    const label = document.getElementById('calMonthLabel');
+    let current = new Date();
+    current.setDate(1);
+    let events = [];
+
+    try {
+        const res = await fetch("{% url 'dashboard:admin_calendar_feed' %}");
+        const data = await res.json();
+        events = data.events || [];
+    } catch (e) {
+        events = [];
+    }
+
+    function render() {
+        grid.innerHTML = '';
+        const year = current.getFullYear();
+        const month = current.getMonth();
+        label.textContent = current.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => {
+            const h = document.createElement('div');
+            h.style.cssText = 'font-weight:700;font-size:0.78rem;text-transform:uppercase;text-align:center;padding:6px;background:var(--cream);border-radius:4px;';
+            h.textContent = d;
+            grid.appendChild(h);
+        });
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+        for (let day = 1; day <= daysInMonth; day++) {
+            const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+            const cell = document.createElement('div');
+            cell.style.cssText = 'min-height:92px;border:1px solid var(--border-warm);border-radius:6px;padding:6px;background:var(--ivory);font-size:0.76rem;overflow:hidden;';
+            const num = document.createElement('div');
+            num.style.cssText = 'font-weight:700;margin-bottom:4px;color:var(--espresso);';
+            num.textContent = day;
+            cell.appendChild(num);
+            events.filter(ev => ev.date === iso).forEach(ev => {
+                const a = document.createElement('a');
+                a.href = ev.url;
+                a.style.cssText = 'display:block;padding:2px 5px;margin-bottom:3px;border-radius:4px;background:var(--blush);color:var(--espresso);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+                a.textContent = `${ev.start_time} ${ev.title.split(': ')[1] || ev.title}`;
+                a.title = `${ev.title} (${ev.staff} — ${ev.status})`;
+                cell.appendChild(a);
+            });
+            grid.appendChild(cell);
+        }
+    }
+
+    document.getElementById('calPrev').addEventListener('click', () => { current.setMonth(current.getMonth() - 1); render(); });
+    document.getElementById('calNext').addEventListener('click', () => { current.setMonth(current.getMonth() + 1); render(); });
+    render();
+});
+</script>
+{% endblock %}

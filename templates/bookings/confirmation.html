@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed — {{ booking.booking_reference }}{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container container-narrow">
+        <div class="form-card">
+            <div class="text-center mb-3">
+                <span class="eyebrow">Request Submitted</span>
+                <h1>Thank You, {{ booking.customer_name }}!</h1>
+                <p>Your booking reference is <strong style="color:var(--rose-gold-dark);">{{ booking.booking_reference }}</strong></p>
+                <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+            </div>
+
+            <div class="table-wrap mb-3">
+                <table>
+                    <tbody>
+                        <tr><th>Service</th><td>{{ booking.service.title }}</td></tr>
+                        <tr><th>Artist</th><td>{% if booking.assigned_staff %}{{ booking.assigned_staff.display_name }}{% else %}Assigned by studio{% endif %}</td></tr>
+                        <tr><th>Date</th><td>{{ booking.appointment_date }}</td></tr>
+                        <tr><th>Time</th><td>{{ booking.start_time|time:"g:i A" }} &ndash; {{ booking.end_time|time:"g:i A" }}</td></tr>
+                        <tr><th>Email</th><td>{{ booking.customer_email }}</td></tr>
+                        <tr><th>Phone</th><td>{{ booking.customer_phone }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="hero-cta" style="justify-content:center;">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:router' %}" class="btn btn-primary">Go to My Dashboard</a>
+                {% endif %}
+                <a href="{% url 'home' %}" class="btn btn-outline">Return Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
