@@ -66,31 +66,33 @@ except ImportError:
     pass
 
 # Persistent media storage via Cloudinary when configured
-CLOUDINARY_URL = os.environ.get('CLOUDINARY_URL', '').strip().strip('"').strip("'")
-if CLOUDINARY_URL.startswith('CLOUDINARY_URL='):
-    CLOUDINARY_URL = CLOUDINARY_URL.split('=', 1)[1].strip().strip('"').strip("'")
+_raw_cloud_url = os.environ.get('CLOUDINARY_URL', '').strip().strip('"').strip("'")
+if _raw_cloud_url.startswith('CLOUDINARY_URL='):
+    _raw_cloud_url = _raw_cloud_url.split('=', 1)[1].strip().strip('"').strip("'")
+if _raw_cloud_url:
+    # Ensure cloudinary SDK itself sees the cleaned URL when imported
+    os.environ['CLOUDINARY_URL'] = _raw_cloud_url
 
+CLOUDINARY_URL = _raw_cloud_url
 CLOUDINARY_CLOUD_NAME = os.environ.get('CLOUDINARY_CLOUD_NAME', '').strip()
 CLOUDINARY_API_KEY = os.environ.get('CLOUDINARY_API_KEY', '').strip()
 CLOUDINARY_API_SECRET = os.environ.get('CLOUDINARY_API_SECRET', '').strip()
 
 if CLOUDINARY_URL and not (CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET):
     _parsed_cloud = urlparse(CLOUDINARY_URL)
+    if _parsed_cloud.scheme != 'cloudinary':
+        raise ImproperlyConfigured(
+            'CLOUDINARY_URL must start with "cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>" '
+            '(check Render → Environment → CLOUDINARY_URL for typos or extra text).'
+        )
     CLOUDINARY_CLOUD_NAME = _parsed_cloud.hostname or ''
     CLOUDINARY_API_KEY = _parsed_cloud.username or ''
     CLOUDINARY_API_SECRET = _parsed_cloud.password or ''
 
 MEDIA_STORAGE_ACTIVE = 'filesystem'
 if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
-    try:
-        import cloudinary
-        import cloudinary_storage  # noqa: F401
-        cloudinary.config(
-            cloud_name=CLOUDINARY_CLOUD_NAME,
-            api_key=CLOUDINARY_API_KEY,
-            api_secret=CLOUDINARY_API_SECRET,
-            secure=True,
-        )
+    import importlib.util
+    if importlib.util.find_spec('cloudinary') and importlib.util.find_spec('cloudinary_storage'):
         INSTALLED_APPS = list(INSTALLED_APPS)  # noqa: F405
         if 'cloudinary_storage' not in INSTALLED_APPS:
             INSTALLED_APPS.insert(INSTALLED_APPS.index('django.contrib.staticfiles') + 1, 'cloudinary_storage')
@@ -106,10 +108,10 @@ if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
             'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
         }
         MEDIA_STORAGE_ACTIVE = 'cloudinary'
-    except ImportError:
+    else:
         import logging
         logging.getLogger(__name__).warning(
-            'CLOUDINARY_URL is set but cloudinary/django-cloudinary-storage is not installed; falling back to FileSystemStorage.'
+            'Cloudinary credentials are set but cloudinary/django-cloudinary-storage is not installed; falling back to FileSystemStorage.'
         )
 else:
     import logging
