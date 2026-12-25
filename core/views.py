@@ -58,14 +58,25 @@ def robots_txt(request):
 
 
 def health_check(request):
-    """Lightweight production health check verifying database connectivity."""
+    """Lightweight production health check verifying DB connectivity and active media storage."""
+    from django.conf import settings as dj_settings
+    backend = dj_settings.STORAGES.get('default', {}).get('BACKEND', '')
+    media_storage = 'cloudinary' if 'cloudinary' in backend.lower() else 'filesystem'
     try:
         with connection.cursor() as cursor:
             cursor.execute('SELECT 1')
             cursor.fetchone()
-        return JsonResponse({'status': 'ok', 'database': 'connected'})
+        return JsonResponse({
+            'status': 'ok',
+            'database': 'connected',
+            'media_storage': media_storage,
+        })
     except Exception:
-        return JsonResponse({'status': 'error', 'database': 'unreachable'}, status=503)
+        return JsonResponse({
+            'status': 'error',
+            'database': 'unreachable',
+            'media_storage': media_storage,
+        }, status=503)
 
 
 def custom_403(request, exception=None):

@@ -66,7 +66,10 @@ except ImportError:
     pass
 
 # Persistent media storage via Cloudinary when configured
-CLOUDINARY_URL = os.environ.get('CLOUDINARY_URL', '').strip()
+CLOUDINARY_URL = os.environ.get('CLOUDINARY_URL', '').strip().strip('"').strip("'")
+if CLOUDINARY_URL.startswith('CLOUDINARY_URL='):
+    CLOUDINARY_URL = CLOUDINARY_URL.split('=', 1)[1].strip().strip('"').strip("'")
+
 CLOUDINARY_CLOUD_NAME = os.environ.get('CLOUDINARY_CLOUD_NAME', '').strip()
 CLOUDINARY_API_KEY = os.environ.get('CLOUDINARY_API_KEY', '').strip()
 CLOUDINARY_API_SECRET = os.environ.get('CLOUDINARY_API_SECRET', '').strip()
@@ -77,10 +80,17 @@ if CLOUDINARY_URL and not (CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOU
     CLOUDINARY_API_KEY = _parsed_cloud.username or ''
     CLOUDINARY_API_SECRET = _parsed_cloud.password or ''
 
+MEDIA_STORAGE_ACTIVE = 'filesystem'
 if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
     try:
-        import cloudinary  # noqa: F401
+        import cloudinary
         import cloudinary_storage  # noqa: F401
+        cloudinary.config(
+            cloud_name=CLOUDINARY_CLOUD_NAME,
+            api_key=CLOUDINARY_API_KEY,
+            api_secret=CLOUDINARY_API_SECRET,
+            secure=True,
+        )
         INSTALLED_APPS = list(INSTALLED_APPS)  # noqa: F405
         if 'cloudinary_storage' not in INSTALLED_APPS:
             INSTALLED_APPS.insert(INSTALLED_APPS.index('django.contrib.staticfiles') + 1, 'cloudinary_storage')
@@ -95,8 +105,17 @@ if CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET:
         STORAGES['default'] = {
             'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
         }
+        MEDIA_STORAGE_ACTIVE = 'cloudinary'
     except ImportError:
-        pass
+        import logging
+        logging.getLogger(__name__).warning(
+            'CLOUDINARY_URL is set but cloudinary/django-cloudinary-storage is not installed; falling back to FileSystemStorage.'
+        )
+else:
+    import logging
+    logging.getLogger(__name__).warning(
+        'Cloudinary credentials not configured; uploaded media will use ephemeral FileSystemStorage (404 when DEBUG=False).'
+    )
 
 # HTTPS & cookie security
 SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', True)
