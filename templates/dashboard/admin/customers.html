@@ -4,8 +4,8 @@
 {% block dashboard_content %}
 <div class="dashboard-header">
     <h1 style="font-size:2.2rem;margin-bottom:0;">Customers</h1>
-    <form method="get" class="flex-wrap">
-        <input type="text" name="q" value="{{ search }}" placeholder="Search name or email..." class="form-control" style="width:220px;">
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search name or email..." class="form-control">
         <button type="submit" class="btn btn-outline btn-sm">Search</button>
     </form>
 </div>

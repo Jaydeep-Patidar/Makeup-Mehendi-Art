@@ -21,15 +21,15 @@
             </div>
             {% if e.subject %}<p class="mt-1 mb-0"><strong>{{ e.subject }}</strong></p>{% endif %}
             <p class="mt-1" style="white-space:pre-line;">{{ e.message }}</p>
-            <form method="post" class="flex-wrap">
+            <form method="post" class="flex-wrap enquiry-actions">
                 {% csrf_token %}
                 <input type="hidden" name="enquiry_id" value="{{ e.pk }}">
-                <select name="status" class="form-control" style="width:160px;">
+                <select name="status" class="form-control">
                     {% for code, label in status_choices %}
                         <option value="{{ code }}" {% if e.status == code %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                 </select>
-                <input type="text" name="admin_notes" value="{{ e.admin_notes }}" placeholder="Internal notes..." class="form-control" style="flex:1;min-width:180px;">
+                <input type="text" name="admin_notes" value="{{ e.admin_notes }}" placeholder="Internal notes..." class="form-control enquiry-notes">
                 <button type="submit" class="btn btn-outline btn-sm">Update</button>
             </form>
         </div>

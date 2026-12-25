@@ -14,7 +14,7 @@
 </div>
 <div class="form-card">
     {% for n in notifications %}
-        <div style="display:flex;justify-content:space-between;align-items:start;gap:1rem;padding:0.9rem 0;border-bottom:1px solid var(--border-warm);">
+        <div class="responsive-row" style="align-items:flex-start;padding:0.9rem 0;border-bottom:1px solid var(--border-warm);">
             <div>
                 <strong style="color:var(--espresso);">{{ n.title }}</strong>
                 {% if not n.is_read %}<span class="badge badge-rose">Unread</span>{% endif %}

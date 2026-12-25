@@ -7,9 +7,9 @@
     <a href="?start={{ start }}&amp;end={{ end }}&amp;export=csv" class="btn btn-primary btn-sm">Export CSV</a>
 </div>
 
-<form method="get" class="form-card mb-3 flex-wrap">
-    <div><label for="start" class="sr-only">Start Date</label><input type="date" id="start" name="start" value="{{ start }}" class="form-control"></div>
-    <div><label for="end" class="sr-only">End Date</label><input type="date" id="end" name="end" value="{{ end }}" class="form-control"></div>
+<form method="get" class="form-card mb-3 search-bar">
+    <input type="date" id="start" name="start" value="{{ start }}" class="form-control" aria-label="Start Date">
+    <input type="date" id="end" name="end" value="{{ end }}" class="form-control" aria-label="End Date">
     <button type="submit" class="btn btn-outline btn-sm">Filter</button>
     <a href="{% url 'dashboard:admin_reports' %}" class="btn btn-ghost btn-sm">Reset</a>
 </form>

@@ -57,7 +57,7 @@
             <h3>Holidays</h3>
             <ul style="list-style:none;padding:0;margin:0 0 1rem;">
                 {% for hol in holidays %}
-                    <li style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--border-warm);">
+                    <li class="responsive-row" style="padding:0.45rem 0;border-bottom:1px solid var(--border-warm);">
                         <span><strong>{{ hol.date }}</strong> — {{ hol.reason }}{% if hol.is_recurring_yearly %} (Yearly){% endif %}</span>
                         <form method="post" class="inline-form">
                             {% csrf_token %}
@@ -85,7 +85,7 @@
             <p class="form-help mb-2">Leave empty to auto-generate slots using the slot interval above.</p>
             <ul style="list-style:none;padding:0;margin:0 0 1rem;">
                 {% for slot in slots %}
-                    <li style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--border-warm);">
+                    <li class="responsive-row" style="padding:0.45rem 0;border-bottom:1px solid var(--border-warm);">
                         <span>{{ slot }}</span>
                         <form method="post" class="inline-form">
                             {% csrf_token %}
